@@ -1,0 +1,15 @@
+# Python cache & build outputs
+__pycache__/
+*.pyc
+
+# Environment files
+venv/
+.env/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Heavy binaries & local data (Do NOT upload to GitHub directly)
+models/*.pth
+models/*.pt
+data/
