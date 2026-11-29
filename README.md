@@ -58,6 +58,31 @@ Per-class test performance:
 
 There's also a noticeable gap between validation accuracy (~88.8%) and test accuracy (77.7%), which is worth investigating further.
 
+## Model Comparison
+
+This project started with a custom CNN baseline and was extended with ViT and EfficientNet to explore whether transformer-based and more modern CNN architectures improve classification performance on OCTMNIST.
+
+| Model              | Val Accuracy | Test Accuracy | Params | Notes                                      |
+|--------------------|:------------:|:-------------:|:------:|---------------------------------------------|
+| Custom CNN (baseline) | 88.8%     | 77.7%          | —      | 4-block CNN, weighted cross-entropy + augmentation for class imbalance; drusen was the weakest class (0.38 recall) |
+| ViT-Base/16 (pretrained) | 80.7%  | 81.0%          | ~86M*  | `google/vit-base-patch16-224`, fine-tuned (not frozen) via HuggingFace `transformers`; best checkpoint from epoch 2 (later epochs overfit — val_loss rises while train_loss keeps falling); drusen again weakest class (0.50 recall, up from 0.38 with CNN) |
+| EfficientNet-B0 (pretrained) | 92.14% | ~81.3%      | 4.0M   | `timm`, ImageNet-pretrained, 4,012,672 total/trainable params, dropout 0.3 + stochastic depth 0.2; highest val accuracy of the three, but test accuracy close to ViT's — suggests some overfit to validation; drusen still weakest class (0.48 recall) |
+
+\* ViT-Base/16 standard param count — confirm with `sum(p.numel() for p in model.parameters())` on your own model to replace this estimate with your exact figure.
+
+### Folder structure
+```
+Retinal_Disease_Prediction/
+├── <existing CNN files>
+├── vit_model/
+│   └── <your ViT notebook>
+└── efficient-net/
+    └── <your EfficientNet notebook>
+```
+
+### Key takeaway
+All three architectures land in a similar ~77–81% test accuracy range despite quite different validation accuracies (CNN 88.8%, ViT 80.7%, EfficientNet-B0 92.14%) — the gap between validation and test performance suggests overfitting to the validation split across architectures, not just one. Both ViT-Base/16 and EfficientNet-B0 were fine-tuned from ImageNet-pretrained weights, yet the much smaller EfficientNet-B0 (~4M params) matched or slightly exceeded the much larger ViT-Base/16 (~86M params) on test accuracy — suggesting that for small, low-resolution grayscale medical scans, extra model capacity and transformer-style pretraining don't translate into a clear advantage over a well-regularized CNN-based architecture. Drusen is the consistently weakest class regardless of architecture (CNN: 0.38 recall, ViT: 0.50, EfficientNet-B0: 0.48), pointing to a dataset-level challenge (likely visual similarity to other classes, or insufficient distinguishing features) rather than something a single architecture change can fix.
+
 ## Requirements
 
 ```
